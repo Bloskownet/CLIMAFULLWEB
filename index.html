@@ -488,12 +488,12 @@
             <div class="plan-card popular">
                 <span class="etiqueta-popular">Más elegido</span>
                 <div>
-                    <h3>Pack Triple Chance</h3>
-                    <div class="chances-numero">3 Chances</div>
-                    <p class="chances-texto">Curso completo + reparac split + Heladeras = 3 números únicos asignados para el sorteo.</p>
+                    <h3>Pack Full</h3>
+                    <div class="chances-numero">5 Chances</div>
+                    <p class="chances-texto">Curso completo + reparac split + Heladeras = 5 números únicos asignados para el sorteo.</p>
                     <div class="precio">$10.000</div>
                 </div>
-                <button type="button" class="btn-comprar" data-q="3">Comprar (3 Chances)</button>
+                <button type="button" class="btn-comprar" data-q="5">Comprar (5 Chances)</button>
             </div>
 
         </div>
@@ -609,7 +609,7 @@
         const API = "https://gxiedhxeynwabillimdu.supabase.co/functions/v1/create-payment";
 
         // Los precios se muestran acá, pero el que manda es el servidor
-        const PRECIOS = { 1: "$4.000", 2: "$6.000", 3: "$10.000" };
+        const PRECIOS = { 1: "$4.000", 2: "$6.000", 5: "$10.000" };
 
         let qty = 1;
         const modal = document.getElementById("modal");
