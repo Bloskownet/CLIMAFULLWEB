@@ -759,21 +759,6 @@
             nota.textContent = "Si ya pagaste, guardá esta dirección y volvé a entrar en unos minutos: tus números aparecerán acá.";
         }
 
-        // Cierre de inscripciones: 28 de Diciembre 2026, 20:00 (hora de Argentina).
-        // El servidor también lo controla; esto solo ajusta lo que ve la gente.
-        const CIERRE = new Date("2026-12-28T20:00:00-03:00");
-        function aplicarCierre() {
-            if (Date.now() < CIERRE.getTime()) return;
-            document.querySelectorAll(".btn-comprar").forEach(b => {
-                b.disabled = true;
-                b.textContent = "Inscripción cerrada";
-            });
-            const av = document.querySelector(".aviso-limite");
-            if (av) av.textContent = "🔒 Las inscripciones están cerradas. ¡Gracias por participar!";
-        }
-        aplicarCierre();
-        setInterval(aplicarCierre, 30000);
-
         document.querySelectorAll(".btn-comprar").forEach(b => {
             b.addEventListener("click", () => {
                 qty = Number(b.dataset.q);
@@ -810,11 +795,6 @@
                     body: JSON.stringify({ name, email, phone, chances: qty }),
                 });
                 const data = await r.json();
-                if (data.error === "closed") {
-                    showErr("Las inscripciones ya están cerradas.");
-                    btnPagar.textContent = "Cerrado";
-                    return;
-                }
                 if (!r.ok || !data.url) throw new Error(data.error || "Error");
                 location.href = data.url;
             } catch (e) {
