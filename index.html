@@ -217,6 +217,39 @@
         }
         .destacado-premio { color: #D94F00; font-weight: bold; }
 
+        /* Cómo participar */
+        .como-participar { margin: 0 0 1.6rem; }
+        .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin-bottom: 0.9rem; }
+        .paso {
+            background: #ffffff; border-radius: 14px; padding: 1rem 1rem 1rem 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-top: 4px solid #FF6A13;
+            display: flex; gap: 0.75rem; align-items: flex-start; text-align: left;
+        }
+        .paso-num {
+            flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+            background: #FF6A13; color: #fff; font-weight: 800; font-size: 1.1rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .paso strong { display: block; color: #0B4EA2; font-size: 1.02rem; margin-bottom: 0.15rem; }
+        .paso span { color: #475569; font-size: 0.93rem; line-height: 1.4; }
+        .paso-ayuda {
+            text-align: center; background: #EAF1FB; color: #0B4EA2; border-radius: 10px;
+            padding: 0.6rem 1rem; font-size: 0.93rem; margin-bottom: 0.9rem;
+        }
+        .aviso-limite {
+            text-align: center; color: #fff; font-weight: 800; font-size: 1.1rem;
+            background: linear-gradient(135deg, #D90429, #EF233C);
+            border-radius: 12px; padding: 0.85rem 1rem;
+            box-shadow: 0 0 0 0 rgba(217, 4, 41, 0.45);
+            animation: alerta 2.4s ease-in-out infinite;
+        }
+        @keyframes alerta {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(217, 4, 41, 0.45); }
+            50%      { box-shadow: 0 0 0 9px rgba(217, 4, 41, 0); }
+        }
+        @media (max-width: 768px) { .pasos { grid-template-columns: 1fr; } }
+        @media (prefers-reduced-motion: reduce) { .aviso-limite { animation: none; } }
+
         .planes-titulo { text-align: center; margin-bottom: 1.8rem; color: #0B4EA2; font-size: 1.5rem; }
 
         .grid-planes {
@@ -520,6 +553,16 @@
 
         <h3 class="planes-titulo">Elige tu acceso y multiplica tus chances de ganar agregando el curso de reparacion y mantenimiento de split y heladeras</h3>
 
+        <div class="como-participar">
+            <div class="pasos">
+                <div class="paso"><div class="paso-num">1</div><div><strong>Elegí tu pack</strong><span>Tocá <b>Comprar</b> en la cantidad de chances que quieras.</span></div></div>
+                <div class="paso"><div class="paso-num">2</div><div><strong>Poné tus datos y pagá</strong><span>Nombre, email y WhatsApp. Te llevamos a Mercado Pago.</span></div></div>
+                <div class="paso"><div class="paso-num">3</div><div><strong>Recibí tus números</strong><span>Al pagar, volvés a la página y ves tus números al instante.</span></div></div>
+            </div>
+            <div class="paso-ayuda">¿Cerraste la página sin querer? Tocá <b>"Mis números y mi curso"</b> arriba e ingresá tu email y WhatsApp.</div>
+            <div class="aviso-limite">⏰ Podés sumarte hasta las 20 hs del 28 de Diciembre</div>
+        </div>
+
         <div class="grid-planes">
 
             <div class="plan-card">
@@ -716,6 +759,21 @@
             nota.textContent = "Si ya pagaste, guardá esta dirección y volvé a entrar en unos minutos: tus números aparecerán acá.";
         }
 
+        // Cierre de inscripciones: 28 de Diciembre 2026, 20:00 (hora de Argentina).
+        // El servidor también lo controla; esto solo ajusta lo que ve la gente.
+        const CIERRE = new Date("2026-12-28T20:00:00-03:00");
+        function aplicarCierre() {
+            if (Date.now() < CIERRE.getTime()) return;
+            document.querySelectorAll(".btn-comprar").forEach(b => {
+                b.disabled = true;
+                b.textContent = "Inscripción cerrada";
+            });
+            const av = document.querySelector(".aviso-limite");
+            if (av) av.textContent = "🔒 Las inscripciones están cerradas. ¡Gracias por participar!";
+        }
+        aplicarCierre();
+        setInterval(aplicarCierre, 30000);
+
         document.querySelectorAll(".btn-comprar").forEach(b => {
             b.addEventListener("click", () => {
                 qty = Number(b.dataset.q);
@@ -752,6 +810,11 @@
                     body: JSON.stringify({ name, email, phone, chances: qty }),
                 });
                 const data = await r.json();
+                if (data.error === "closed") {
+                    showErr("Las inscripciones ya están cerradas.");
+                    btnPagar.textContent = "Cerrado";
+                    return;
+                }
                 if (!r.ok || !data.url) throw new Error(data.error || "Error");
                 location.href = data.url;
             } catch (e) {
