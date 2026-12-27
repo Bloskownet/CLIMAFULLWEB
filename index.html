@@ -247,6 +247,12 @@
             0%, 100% { box-shadow: 0 0 0 0 rgba(217, 4, 41, 0.45); }
             50%      { box-shadow: 0 0 0 9px rgba(217, 4, 41, 0); }
         }
+        .aviso-limite .cuenta {
+            margin-top: 0.35rem; font-size: 1.35rem; letter-spacing: 0.02em;
+            font-variant-numeric: tabular-nums;
+        }
+        .aviso-limite .cuenta small { font-size: 0.8rem; font-weight: 600; opacity: .9; margin-right: .5rem; }
+        .aviso-limite .cuenta b { background: rgba(0,0,0,.22); border-radius: 6px; padding: 0.05rem 0.4rem; margin: 0 0.1rem; }
         @media (max-width: 768px) { .pasos { grid-template-columns: 1fr; } }
         @media (prefers-reduced-motion: reduce) { .aviso-limite { animation: none; } }
 
@@ -542,7 +548,7 @@
                 <ul class="lista-curso datos-sorteo">
                     <li>📅 <strong>Sorteo en vivo:</strong> <span class="fecha-sorteo">28 de Diciembre 2026</span></li>
                     <li>📍 En vivo por Facebook de Clima Full Jujuy</li>
-                    <li>📦 Sorteamos entre todos los 🎟️ Números asignados de forma automática y aleatoria con cada inscripción</li>
+                    <li>📦 Sorteamos entre todos los números asignados a los inscriptos</li>
                 </ul>
             </div>
             <div class="promo-imagen">
@@ -560,7 +566,7 @@
                 <div class="paso"><div class="paso-num">3</div><div><strong>Recibí tus números</strong><span>Al pagar, volvés a la página y ves tus números al instante.</span></div></div>
             </div>
             <div class="paso-ayuda">¿Cerraste la página sin querer? Tocá <b>"Mis números y mi curso"</b> arriba e ingresá tu email y WhatsApp.</div>
-            <div class="aviso-limite">⏰ Podés sumarte hasta las 20 hs del 28 de Diciembre</div>
+            <div class="aviso-limite">⏰ Podés sumarte hasta las 20 hs del 28 de Diciembre<div class="cuenta" id="cuenta"></div></div>
         </div>
 
         <div class="grid-planes">
@@ -771,8 +777,22 @@
             const av = document.querySelector(".aviso-limite");
             if (av) av.textContent = "🔒 Las inscripciones están cerradas. ¡Gracias por participar!";
         }
+        function cuentaRegresiva() {
+            const el = document.getElementById("cuenta");
+            if (!el) return;
+            let d = Math.floor((CIERRE.getTime() - Date.now()) / 1000);
+            if (d <= 0) { aplicarCierre(); return; }
+            const dias = Math.floor(d / 86400); d %= 86400;
+            const hs = Math.floor(d / 3600); d %= 3600;
+            const min = Math.floor(d / 60), seg = d % 60;
+            const dd = n => String(n).padStart(2, "0");
+            el.innerHTML = "<small>Cierra en</small>" +
+                (dias > 0 ? "<b>" + dias + " d</b>" : "") +
+                "<b>" + dd(hs) + " h</b><b>" + dd(min) + " min</b><b>" + dd(seg) + " s</b>";
+        }
         aplicarCierre();
-        setInterval(aplicarCierre, 30000);
+        cuentaRegresiva();
+        setInterval(() => { aplicarCierre(); cuentaRegresiva(); }, 1000);
 
         document.querySelectorAll(".btn-comprar").forEach(b => {
             b.addEventListener("click", () => {
